@@ -15,13 +15,26 @@ Android lets only adb give an app the switch (`WRITE_SECURE_SETTINGS`), so each 
 adb once, over USB or the network:
 
 ```
-adb install ADB-WiFi-1.0.apk
+adb install ADB-WiFi-1.2.apk
 adb shell pm grant com.ferrellsl.adbtoggle android.permission.WRITE_SECURE_SETTINGS
 ```
 
 Then open **ADB Wi-Fi** on the box and press **Turn on**. The first time on a network, Android
 asks whether to allow wireless debugging on it: choose **Always allow**. After that it turns
 on with no questions.
+
+## GTMEDIA X1: a fixed port instead
+
+The X1's adb runs as root (`adb shell id` shows uid 0), so it can be told to listen on port
+5555 at every start, over Wi-Fi **and** Ethernet, with no app needed:
+
+```
+adb shell setprop persist.adb.tcp.port 5555
+adb shell setprop ctl.restart adbd
+```
+
+After that the box is always at `adb connect <its address>:5555`, and this app shows that
+address. Only computers already allowed can connect (`ro.adb.secure=1`).
 
 ## Things to know
 
