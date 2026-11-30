@@ -15,7 +15,7 @@ Android lets only adb give an app the switch (`WRITE_SECURE_SETTINGS`), so each 
 adb once, over USB or the network:
 
 ```
-adb install ADB-WiFi-1.2.apk
+adb install ADB-WiFi-1.3.apk
 adb shell pm grant com.ferrellsl.adbtoggle android.permission.WRITE_SECURE_SETTINGS
 ```
 
@@ -25,16 +25,20 @@ on with no questions.
 
 ## GTMEDIA X1: a fixed port instead
 
-The X1's adb runs as root (`adb shell id` shows uid 0), so it can be told to listen on port
-5555 at every start, over Wi-Fi **and** Ethernet, with no app needed:
+The X1's adb runs as root (`adb shell id` shows uid 0), and its firmware has a hidden
+"Internet adb" switch (`/vendor/etc/init/hw/init.oranth.rc`): with
+`persist.vendor.adb.enable=1` it starts adb on port 5555 at every boot, over Wi-Fi **and**
+Ethernet, with no app needed. Turn it on once:
 
 ```
-adb shell setprop persist.adb.tcp.port 5555
-adb shell setprop ctl.restart adbd
+adb shell setprop persist.vendor.adb.enable 1
 ```
 
-After that the box is always at `adb connect <its address>:5555`, and this app shows that
-address. Only computers already allowed can connect (`ro.adb.secure=1`).
+adb restarts on port 5555 straight away (the current connection drops; reconnect with
+`adb connect <its address>:5555`). **Never set it to 0**: that stops adb altogether.
+(`persist.adb.tcp.port` doesn't work on the X1: the firmware sets service.adb.tcp.port to 0
+at boot, which wins.) This app shows the 5555 address when it's there. Only computers
+already allowed can connect (`ro.adb.secure=1`).
 
 ## Things to know
 

@@ -82,6 +82,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // A force-stop (or an update over adb) cancels the app's jobs and skips the next boot
+        // broadcast; opening the app schedules "Keep on" again and applies it now.
+        if (Adb.keepOn(this) && Adb.granted(this)) {
+            Adb.setKeepOn(this, true);
+            Adb.keepOnCheck(this);
+        }
         mPorts.start();
         mHandler.post(mTick);
     }
