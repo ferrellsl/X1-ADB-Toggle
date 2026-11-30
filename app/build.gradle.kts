@@ -23,8 +23,8 @@ android {
         // Wireless debugging (adb over TLS, adb_wifi_enabled) arrived in Android 11.
         minSdk = 30
         targetSdk = 30
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
     signingConfigs {
         if (keystoreFile.exists()) {

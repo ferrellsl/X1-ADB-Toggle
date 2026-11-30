@@ -15,7 +15,7 @@ Android lets only adb give an app the switch (`WRITE_SECURE_SETTINGS`), so each 
 adb once, over USB or the network:
 
 ```
-adb install ADB-WiFi-1.3.apk
+adb install ADB-WiFi-1.4.apk
 adb shell pm grant com.ferrellsl.adbtoggle android.permission.WRITE_SECURE_SETTINGS
 ```
 

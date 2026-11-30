@@ -26,6 +26,7 @@ final class Adb {
     private static final String ADB_ENABLED = "adb_enabled";
     private static final String ADB_WIFI_ENABLED = "adb_wifi_enabled";
     private static final String KEEP_ON = "keep_on";
+    private static final String LAST_TRY = "last_try";
     private static final int JOB_PERIODIC = 1;
     private static final int JOB_NOW = 2;
 
@@ -96,8 +97,10 @@ final class Adb {
         if (!keep) {
             js.cancel(JOB_PERIODIC);
             js.cancel(JOB_NOW);
+            BootReceiver.unwatchWifi(c);
             return;
         }
+        BootReceiver.watchWifi(c);
         ComponentName job = new ComponentName(c, KeepOnJob.class);
         // Every 15 minutes (the shortest Android allows) while there's a network; survives restarts.
         js.schedule(new JobInfo.Builder(JOB_PERIODIC, job)
@@ -119,7 +122,13 @@ final class Adb {
 
     /** What the keep-on job does: turn it back on if it's off and the box is on Wi-Fi. */
     static void keepOnCheck(Context c) {
-        if (keepOn(c) && granted(c) && onWifi(c) && !isOn(c))
-            set(c, true);
+        if (!(keepOn(c) && granted(c) && onWifi(c) && !isOn(c))) return;
+        // On a network not yet "always allowed", each attempt puts up Android's
+        // "Allow wireless debugging on this network?" prompt; don't stack them.
+        long now = System.currentTimeMillis();
+        SharedPreferences p = prefs(c);
+        if (now - p.getLong(LAST_TRY, 0) < 2 * 60 * 1000L) return;
+        p.edit().putLong(LAST_TRY, now).apply();
+        set(c, true);
     }
 }
