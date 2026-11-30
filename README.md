@@ -1,13 +1,31 @@
 # ADB Wi-Fi
 
-A home-screen button that turns on Android 11's **Wireless debugging** on boxes whose
-Settings hide it, such as the GTMEDIA HDTV Converter X1. No more carrying a laptop and a
-USB cable to a box behind the TV.
+A home-screen button that turns on Android's **Wireless debugging** on TV boxes and other
+devices whose Settings hide it. No more carrying a laptop and a USB cable to a box behind
+the TV every time it restarts.
 
 - **Turn on / Turn off**: switches Wireless debugging, and shows the address to connect to
   (`adb connect 192.168.x.x:port`).
-- **Keep on**: turns it on after every restart, and back on within 15 minutes if it drops
-  (for example when Wi-Fi reconnects). Turning it off by hand also turns Keep on off.
+- **Keep on**: turns it on after every restart and whenever Wi-Fi reconnects. Turning it off
+  by hand also turns Keep on off.
+
+Works with the TV remote (Android TV launcher banner) and on phones and tablets.
+
+## Will it work on my box?
+
+- **Android 11 or newer.** Wireless debugging first appeared in Android 11. On Android 9 or 10
+  there's nothing for the app to switch on; use `adb tcpip 5555` over USB instead.
+- **Any processor.** 32-bit or 64-bit ARM, or x86: the app has no native code.
+- **One adb session to set it up** (see below). Android lets only adb hand an app this
+  switch, so the box must be reachable by adb once, usually over USB.
+- **Wi-Fi.** Android runs Wireless debugging only over Wi-Fi; on Ethernet it switches off.
+- The firmware must include Android's "Allow wireless debugging on this network?" prompt.
+  Stock Android does; a heavily stripped firmware might not, and then nothing can turn
+  Wireless debugging on.
+
+Tested on the GTMEDIA HDTV Converter X1 (Android 11, 32-bit ARM) and the Android emulator
+(Android 16). Reports from other boxes are welcome: please open an issue with the model and
+Android version.
 
 ## One-time setup per box
 
@@ -19,9 +37,11 @@ adb install ADB-WiFi-1.4.apk
 adb shell pm grant com.ferrellsl.adbtoggle android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Then open **ADB Wi-Fi** on the box and press **Turn on**. The first time on a network, Android
-asks whether to allow wireless debugging on it: choose **Always allow**. After that it turns
-on with no questions.
+(The APK is on the [Releases](../../releases) page.) Then open **ADB Wi-Fi** on the box and
+press **Turn on**. The first time on a network, Android asks whether to allow wireless
+debugging on it: tick **Always allow on this network** and press **Allow**. After that it
+turns on with no questions. (Android remembers the access point, so a different access point,
+such as another mesh node, asks once more.)
 
 ## GTMEDIA X1: a fixed port instead
 
@@ -51,8 +71,12 @@ already allowed can connect (`ro.adb.secure=1`).
 - Android won't let an app read the port directly, so the app finds it the way adb does,
   from the box's own network announcement (`_adb-tls-connect._tcp`).
 
-## Building
+
 
 Android Studio's JDK and the Android SDK; `gradlew assembleRelease`. Release builds are
 signed with the key named in `keystore.properties` beside `settings.gradle.kts` (not in git).
 Minimum Android 11 (API 30).
+
+## License
+
+MIT; see [LICENSE](LICENSE).
