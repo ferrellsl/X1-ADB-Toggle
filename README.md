@@ -1,0 +1,41 @@
+# ADB Wi-Fi
+
+A home-screen button that turns on Android 11's **Wireless debugging** on boxes whose
+Settings hide it, such as the GTMEDIA HDTV Converter X1. No more carrying a laptop and a
+USB cable to a box behind the TV.
+
+- **Turn on / Turn off**: switches Wireless debugging, and shows the address to connect to
+  (`adb connect 192.168.x.x:port`).
+- **Keep on**: turns it on after every restart, and back on within 15 minutes if it drops
+  (for example when Wi-Fi reconnects). Turning it off by hand also turns Keep on off.
+
+## One-time setup per box
+
+Android lets only adb give an app the switch (`WRITE_SECURE_SETTINGS`), so each box needs
+adb once, over USB or the network:
+
+```
+adb install ADB-WiFi-1.0.apk
+adb shell pm grant com.ferrellsl.adbtoggle android.permission.WRITE_SECURE_SETTINGS
+```
+
+Then open **ADB Wi-Fi** on the box and press **Turn on**. The first time on a network, Android
+asks whether to allow wireless debugging on it: choose **Always allow**. After that it turns
+on with no questions.
+
+## Things to know
+
+- **Wi-Fi only.** Android 11 runs Wireless debugging only over Wi-Fi; on Ethernet it turns
+  itself off. (`adb tcpip 5555` over USB still works on Ethernet, until the next restart.)
+- **The port changes** each time it turns on. Computers allowed before (USB "Always allow",
+  or an earlier connection) find the box by themselves: `adb devices` after a few seconds, or
+  `adb mdns services`. A computer that has never been allowed can't connect; these boxes
+  have no pairing-code screen, so allow it once over USB.
+- Android won't let an app read the port directly, so the app finds it the way adb does,
+  from the box's own network announcement (`_adb-tls-connect._tcp`).
+
+## Building
+
+Android Studio's JDK and the Android SDK; `gradlew assembleRelease`. Release builds are
+signed with the key named in `keystore.properties` beside `settings.gradle.kts` (not in git).
+Minimum Android 11 (API 30).

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV launcher banner: the icon on a wide field. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#2E5E2E" android:pathData="M0,0h320v180h-320z" />
+    <group android:translateX="106" android:translateY="36">
+        <path android:strokeColor="#B8F0B8" android:strokeWidth="5" android:strokeLineCap="round"
+            android:pathData="M30,34 A34,34 0 0,1 78,34 M38,42 A22,22 0 0,1 70,42" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,50m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        <path android:fillColor="#FFFFFF" android:pathData="M44,62 h20 a6,6 0 0,1 6,6 v10 a16,16 0 0,1 -32,0 v-10 a6,6 0 0,1 6,-6z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+            android:pathData="M38,70 L28,66 M38,80 L28,82 M70,70 L80,66 M70,80 L80,82" />
+    </group>
+</vector>
